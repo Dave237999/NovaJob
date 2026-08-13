@@ -1,0 +1,78 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Mon Espace - NovaJob{% endblock %}
+
+{% block content %}
+<!-- BANIÈRE PERSONNALISÉE -->
+<section class="bg-blue-600 text-white py-12 shadow-inner">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div>
+            <h1 class="text-3xl font-extrabold">Ravi de vous revoir, {{ user.username }} ! 👋</h1>
+            <p class="text-blue-100 mt-1">
+                {% if user.role == 'candidat' %}
+                    Voici les dernières opportunités disponibles pour booster votre carrière.
+                {% else %}
+                    Gérez vos offres d'emploi et découvrez les nouveaux candidats.
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            {% if user.role == 'candidat' %}
+                <a href="#" class="bg-white text-blue-600 px-5 py-3 rounded-xl font-bold hover:bg-blue-50 transition shadow-md">
+                    📄 Compléter mon CV
+                </a>
+            {% else %}
+                <a href="{% url 'creer_offre' %}" class="bg-white text-blue-600 px-5 py-3 rounded-xl font-bold hover:bg-blue-50 transition shadow-md">
+                    ➕ Publier une nouvelle offre
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- CONTENU ADAPTÉ AU RÔLE -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-900">Offres récentes</h2>
+        <span class="text-sm text-gray-500">{{ offres|length }} offre(s) active(s)</span>
+    </div>
+
+    <!-- LISTE DES OFFRES AVEC DÉTAILS DÉVERROUILLÉS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for offre in offres %}
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start">
+                    <span class="bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full font-bold">CDI</span>
+                    <span class="text-xs text-gray-400">{{ offre.date_publication|date:"d M Y" }}</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mt-3">{{ offre.titre }}</h3>
+                <p class="text-gray-600 font-medium text-sm mt-1">🏢 {{ offre.entreprise }}</p>
+                <p class="text-gray-500 text-sm flex items-center gap-1 mt-1">📍 {{ offre.lieu }}</p>
+                
+                <p class="text-gray-600 text-sm mt-4 line-clamp-2">
+                    {{ offre.description }}
+                </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+                {% if user.role == 'candidat' %}
+                    <a href="#" class="w-full bg-blue-600 text-white text-center py-2.5 rounded-xl font-semibold hover:bg-blue-700 transition">
+                        Postuler maintenant
+                    </a>
+                {% else %}
+                    <a href="#" class="w-full bg-gray-900 text-white text-center py-2.5 rounded-xl font-semibold hover:bg-gray-800 transition">
+                        Voir les candidatures
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
+            <p class="text-gray-500">Aucune offre disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Dashboard Administrateur - NovaJob{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto my-12 px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Tableau de bord Administrateur</h1>
+            <p class="text-slate-400 text-sm mt-1">Gérez l'ensemble des utilisateurs inscrits sur la plateforme NovaJob.</p>
+        </div>
+        <div class="bg-blue-950/50 border border-blue-800 text-blue-300 px-4 py-2 rounded-lg text-sm font-medium">
+            Total utilisateurs : {{ users.count }}
+        </div>
+    </div>
+
+    <!-- Messages d'alerte -->
+    {% if messages %}
+        <div class="space-y-2 mb-6">
+            {% for message in messages %}
+                <div class="p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-950/40 border border-red-900/50 text-red-400{% else %}bg-blue-950/40 border border-blue-900/50 text-blue-300{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Tableau des utilisateurs -->
+    <div class="bg-slate-900 rounded-2xl shadow-md border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-950 border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                        <th class="py-4 px-6">Utilisateur / Email</th>
+                        <th class="py-4 px-6">Rôle</th>
+                        <th class="py-4 px-6">Téléphone</th>
+                        <th class="py-4 px-6">Date d'inscription</th>
+                        <th class="py-4 px-6 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300 text-sm">
+                    {% for u in users %}
+                        <tr class="hover:bg-slate-800/50 transition">
+                            <td class="py-4 px-6">
+                                <div class="font-medium text-white">{{ u.username }}</div>
+                                <div class="text-xs text-slate-400">{{ u.email }}</div>
+                            </td>
+                            <td class="py-4 px-6">
+                                {% if u.is_superuser %}
+                                    <span class="px-2.5 py-1 text-xs rounded-full bg-purple-950 text-purple-300 border border-purple-800 font-semibold">Admin Principal</span>
+                                {% elif u.is_staff %}
+                                    <span class="px-2.5 py-1 text-xs rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800 font-semibold">Admin Secondaire</span>
+                                {% elif u.role == 'recruteur' %}
+                                    <span class="px-2.5 py-1 text-xs rounded-full bg-amber-950 text-amber-300 border border-amber-800 font-semibold">Recruteur</span>
+                                {% else %}
+                                    <span class="px-2.5 py-1 text-xs rounded-full bg-blue-950 text-blue-300 border border-blue-800 font-semibold">Candidat</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-6">
+                                {{ u.telephone|default:"Non renseigné" }}
+                            </td>
+                            <td class="py-4 px-6 text-slate-400 text-xs">
+                                {{ u.date_joined|date:"d/m/Y à H:i" }}
+                            </td>
+                            <td class="py-4 px-6 text-right space-x-2">
+                                <!-- Bouton pour promouvoir en Administrateur secondaire (si non staff et non superuser) -->
+                                {% if not u.is_staff and not u.is_superuser %}
+                                    <form method="POST" class="inline" onsubmit="return confirm('Voulez-vous vraiment donner les droits d\'administrateur à cet utilisateur ?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="promote_user_id" value="{{ u.id }}">
+                                        <button type="submit" class="text-amber-400 hover:text-amber-300 text-xs bg-amber-950/30 hover:bg-amber-950/60 border border-amber-900/50 px-3 py-1.5 rounded-lg transition">
+                                            Rendre Admin
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <!-- Bouton pour révoquer les droits d'administration (si c'est un admin secondaire et non soi-même) -->
+                                {% if u.is_staff and not u.is_superuser and u != request.user %}
+                                    <form method="POST" class="inline" onsubmit="return confirm('Voulez-vous vraiment révoquer les droits d\'administrateur de cet utilisateur ?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="revoke_user_id" value="{{ u.id }}">
+                                        <button type="submit" class="text-orange-400 hover:text-orange-300 text-xs bg-orange-950/30 hover:bg-orange-950/60 border border-orange-900/50 px-3 py-1.5 rounded-lg transition">
+                                            Révoquer
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <!-- Bouton de suppression (Sécurisé : masqué si on tente de supprimer un superuser sans l'être soi-même, ou si c'est soi-même) -->
+                                {% if u != request.user %}
+                                    {% if not u.is_superuser or request.user.is_superuser %}
+                                        <form method="POST" class="inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="delete_user_id" value="{{ u.id }}">
+                                            <button type="submit" class="text-red-400 hover:text-red-300 text-xs bg-red-950/30 hover:bg-red-950/60 border border-red-900/50 px-3 py-1.5 rounded-lg transition">
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-xs text-slate-500 italic">Mon compte</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-slate-500">Aucun utilisateur trouvé.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

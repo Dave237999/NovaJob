@@ -1,0 +1,158 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8 font-sans transition-colors duration-300">
+    
+    <div class="max-w-7xl mx-auto space-y-8">
+
+        <!-- En-tête / Titre Dynamique -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center gap-3">
+                    {% if cat_selectionnee %}
+                        <span>Exploration : <span class="text-blue-500">{{ categorie_nom|default:cat_selectionnee }}</span></span>
+                    {% else %}
+                        <span>Toutes les Offres d'Emploi</span>
+                    {% endif %}
+                </h1>
+                <p class="mt-2 text-slate-400 text-sm sm:text-base">
+                    {{ total_offres }} offre{{ total_offres|pluralize:"s" }} disponible{{ total_offres|pluralize:"s" }} correspondant à vos critères
+                </p>
+            </div>
+
+            {% if cat_selectionnee or query_q or contrat_selectionne or region_selectionnee %}
+                <a href="{% url 'offres' %}" 
+                   class="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-xl transition-all duration-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    Réinitialiser les filtres
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Formulaire de Recherche / Filtres -->
+        <form method="GET" action="{% url 'offres' %}" class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Mots Clés -->
+                <div class="relative">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Mots-clés / Poste</label>
+                    <input type="text" name="q" value="{{ query_q }}" placeholder="Ex: Developpeur Python..." 
+                           class="w-full bg-slate-950/70 border border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-slate-100 rounded-xl px-4 py-2.5 text-sm transition-all outline-none">
+                </div>
+
+                <!-- Catégorie -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Catégorie</label>
+                    <select name="categorie" class="w-full bg-slate-950/70 border border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-slate-100 rounded-xl px-4 py-2.5 text-sm transition-all outline-none">
+                        <option value="">Toutes les catégories</option>
+                        {% for code, label in categories %}
+                            <option value="{{ code }}" {% if cat_selectionnee == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Contrat -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Type de contrat</label>
+                    <select name="contrat" class="w-full bg-slate-950/70 border border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-slate-100 rounded-xl px-4 py-2.5 text-sm transition-all outline-none">
+                        <option value="">Tous les contrats</option>
+                        {% for code, label in types_contrat %}
+                            <option value="{{ code }}" {% if contrat_selectionne == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Région / Lieu -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Localisation</label>
+                    <select name="region" class="w-full bg-slate-950/70 border border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-slate-100 rounded-xl px-4 py-2.5 text-sm transition-all outline-none">
+                        <option value="">Toutes les régions</option>
+                        {% for code, label in regions %}
+                            <option value="{{ code }}" {% if region_selectionnee == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" 
+                        class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform active:scale-95">
+                    Filtrer les opportunités
+                </button>
+            </div>
+        </form>
+
+        <!-- Grille des Offres d'Emploi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for offre in offres %}
+                <div class="group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 hover:border-blue-500/40 rounded-2xl p-6 transition-all duration-300 transform hover:-translate-y-1.5 shadow-lg hover:shadow-2xl hover:shadow-blue-500/10 flex flex-col justify-between relative overflow-hidden">
+                    
+                    <!-- Ligne Néon Supérieure au survol -->
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+                    <div>
+                        <!-- Header Carte (Badge & Contrat) -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium rounded-full">
+                                {{ offre.get_categorie_display|default:offre.categorie }}
+                            </span>
+                            <span class="px-2.5 py-1 bg-slate-800 text-slate-300 text-xs font-medium rounded-md">
+                                {{ offre.get_type_contrat_display|default:offre.type_contrat }}
+                            </span>
+                        </div>
+
+                        <!-- Titre & Entreprise -->
+                        <h2 class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors duration-200 line-clamp-1">
+                            {{ offre.titre }}
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            {% if offre.entreprise %}
+                                {{ offre.entreprise }}
+                            {% else %}
+                                {{ offre.recruteur.username }}
+                            {% endif %}
+                        </p>
+
+                        <!-- Résumé Description -->
+                        <p class="text-slate-400 text-xs mt-4 line-clamp-3 leading-relaxed">
+                            {{ offre.description|truncatewords:25 }}
+                        </p>
+                    </div>
+
+                    <!-- Footer Carte -->
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-500 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            {{ offre.get_lieu_display|default:offre.lieu }}
+                        </span>
+
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'detail_offre' offre.id %}"
+                               class="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 group-hover:translate-x-1 transition-all duration-200">
+                                Voir l'offre
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'connexion' %}"
+                               class="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 group-hover:translate-x-1 transition-all duration-200">
+                                Se connecter
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            {% empty %}
+                <div class="col-span-full bg-slate-900/40 border border-slate-800 rounded-2xl py-16 px-4 text-center">
+                    <svg class="w-12 h-12 text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <p class="text-lg font-medium text-slate-300">Aucune offre disponible</p>
+                    <p class="text-sm text-slate-500 mt-1">Essayez de modifier vos critères de recherche ou de retirer le filtre par catégorie.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

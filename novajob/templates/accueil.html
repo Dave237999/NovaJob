@@ -1,0 +1,614 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - NovaJob💼{% endblock %}
+
+{% block content %}
+<div class="bg-slate-950 text-slate-100 min-h-screen relative">
+
+    <!-- CONTENEUR DE NOTIFICATIONS FLOTTANTES (Fixe en haut, centré au-dessus de la navbar) -->
+    {% if messages %}
+    <div id="toast-container" class="fixed top-3 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-3 max-w-md w-full px-4 pointer-events-none">
+        {% for message in messages %}
+            <!-- On affiche uniquement le message de déconnexion sur cette page -->
+            {% if "déconnecté" in message.message|lower %}
+            <div class="toast-message pointer-events-auto transform translate-y-0 opacity-100 transition-all duration-500 ease-out p-4 rounded-2xl shadow-2xl text-sm font-semibold flex items-center justify-between border backdrop-blur-md bg-slate-900/95 text-blue-300 border-blue-500/30">
+                <div class="flex items-center gap-3">
+                    <span class="text-lg">ℹ️</span>
+                    <span>{{ message }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white ml-4 text-base font-bold">&times;</button>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- SECTION PRINCIPALE (Hero avec Image en Arrière-plan & Titre Dynamique) -->
+    <section class="reveal-on-scroll relative min-h-[85vh] flex items-center justify-center overflow-hidden py-20 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Image en arrière-plan -->
+        <div class="absolute inset-0 z-0">
+            <img 
+                src="{% static 'images/heru.jpeg' %}" 
+                alt="Arrière-plan NovaJob" 
+                class="w-full h-full object-cover object-center scale-105"
+            >
+            <!-- Overlay Clair : Opacité réduite (passée de /80 à /40 ou /30) pour révéler l'image -->
+            <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-[1px]"></div>
+            <!-- Dégradé adouci pour éviter d'assombrir le centre de l'image -->
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/40"></div>
+        </div>
+
+        <!-- Contenu Centré (au-dessus de l'arrière-plan) -->
+        <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6 hero-text">
+            
+            <!-- Grand Titre Dynamique -->
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight min-h-[120px] sm:min-h-[140px] flex items-center justify-center drop-shadow-md">
+                <span>
+                    TROUVEZ <br class="hidden sm:inline">
+                    <span id="typed-text" class="text-blue-400 border-r-4 border-blue-400 pr-1 animate-pulse"></span>
+                </span>
+            </h1>
+
+            <!-- Petit Titre Fixe avec ombre légère pour la lisibilité sur fond clair -->
+            <p class="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto font-normal drop-shadow">
+                Des milliers d'offres d'emploi vous attendent. Recherchez, postulez et construisez votre avenir dès aujourd'hui.
+            </p>
+
+            <!-- Bouton Fixe -->
+            <div class="pt-4 flex justify-center">
+                <a href="{% url 'offres' %}" class="bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-500 transition duration-300 shadow-xl shadow-blue-600/40 hover:scale-105 transform">
+                    Explorer les offres
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION CATÉGORIES (DYNAMIQUE AVEC ANIMATION SCROLL) -->
+    <section id="categories" class="reveal-on-scroll bg-slate-900/60 py-12 border-y border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-on-scroll">
+            <h2 class="text-2xl font-bold text-white mb-8 text-center md:text-left tracking-tight section-header">
+                Parcourez par catégorie
+            </h2>
+            
+            <!-- Grille de cartes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- 1. Informatique / Dev -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/dev.jpeg' %}" alt="Informatique" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Informatique / Dev</h3>
+                            <p class="text-xs text-slate-400 mt-1">Développement web, mobile, software et infrastructure.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Disponible</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ cat_counts.IT|default:0 }} offre{% if cat_counts.IT > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}?categorie=IT" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. Marketing -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/marketing.jpeg' %}" alt="Marketing" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Marketing & Com</h3>
+                            <p class="text-xs text-slate-400 mt-1">Stratégie digitale, SEO, réseaux sociaux et publicité.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Disponible</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ cat_counts.MARKETING|default:0 }} offre{% if cat_counts.MARKETING > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}?categorie=MARKETING" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3. Comptabilité / Finance -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/compta.jpeg' %}" alt="Comptabilité" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Comptabilité & Finance</h3>
+                            <p class="text-xs text-slate-400 mt-1">Gestion financière, audit, fiscalité et comptabilité.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Disponible</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ cat_counts.FINANCE|default:0 }} offre{% if cat_counts.FINANCE > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}?categorie=FINANCE" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4. Ressources Humaines -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/rhn.jpeg' %}" alt="Ressources Humaines" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Ressources Humaines</h3>
+                            <p class="text-xs text-slate-400 mt-1">Recrutement, gestion des talents et paie.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Disponible</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ cat_counts.RH|default:0 }} offre{% if cat_counts.RH > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}?categorie=RH" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 5. Design & Graphisme -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/design.jpeg' %}" alt="Design" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Design & UI/UX</h3>
+                            <p class="text-xs text-slate-400 mt-1">Création graphique, interfaces web et identité visuelle.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Disponible</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ cat_counts.DESIGN|default:0 }} offre{% if cat_counts.DESIGN > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}?categorie=DESIGN" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 6. Autres Secteurs -->
+                <div class="category-card group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="{% static 'images/categories/autres.jpeg' %}" alt="Autres" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition">Autres Domaines</h3>
+                            <p class="text-xs text-slate-400 mt-1">Ingénierie, santé, logistique et commerce.</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-800/60">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase font-medium">Toutes catégories</span>
+                            <span class="text-sm font-bold text-blue-400">
+                                {{ total_offres|default:0 }} offre{% if total_offres > 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'offres' %}" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-300 flex items-center gap-1 shadow-md shadow-blue-600/20">
+                            Voir plus <span class="text-sm">›</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION OFFRES RÉCENTES -->
+    <section id="offres-recentes" class="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex justify-between items-center mb-8 section-header">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Offres récentes</h2>
+            <a href="{% url 'offres' %}" class="text-sm font-semibold text-blue-400 hover:text-blue-300 transition">
+                Voir toutes les offres →
+            </a>
+        </div>
+        
+        <!-- GRILLE DE 3 COLONNES (job-card) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for offre in offres %}
+            <div class="job-card bg-slate-900 border border-slate-800/90 rounded-2xl p-6 flex flex-col justify-between hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                <div>
+                    <!-- Badges & type de contrat -->
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs px-2.5 py-1 rounded-full font-semibold">
+                            {{ offre.type_contrat|default:"CDI" }}
+                        </span>
+                        {% if offre.date_publication %}
+                        <span class="text-xs text-slate-500">
+                            {{ offre.date_publication|date:"d M Y" }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Titre de l'offre -->
+                    <h3 class="text-lg font-bold text-white mb-3 hover:text-blue-400 transition line-clamp-2">
+                        {{ offre.titre }}
+                    </h3>
+
+                    <!-- Entreprise & Lieu -->
+                    <div class="space-y-1.5 text-sm text-slate-400 mb-6">
+                        <p class="flex items-center gap-2">
+                            <span>🏢</span>
+                            <span class="text-slate-300 font-medium">
+                                {% if offre.entreprise %}
+                                    {{ offre.entreprise }}
+                                {% else %}
+                                    {{ offre.recruteur.username }}
+                                {% endif %}
+                            </span>
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <span>📍</span>
+                            <span>
+                                {% if offre.get_lieu_display %}
+                                    {{ offre.get_lieu_display }}
+                                {% else %}
+                                    {{ offre.lieu|default:"Non spécifié" }}
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bouton d'action corrigé -->
+                <div class="pt-4 border-t border-slate-800/80">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'detail_offre' offre.id %}" class="w-full block bg-slate-800 border border-slate-700 hover:bg-blue-600 hover:border-blue-600 text-slate-200 hover:text-white text-center py-2.5 px-4 rounded-xl text-sm font-semibold transition duration-300">
+                            Voir les détails
+                        </a>
+                    {% else %}
+                        <a href="{% url 'connexion' %}" class="w-full block bg-slate-800 border border-slate-700 hover:bg-blue-600 hover:border-blue-600 text-slate-200 hover:text-white text-center py-2.5 px-4 rounded-xl text-sm font-semibold transition duration-300">
+                            Se connecter pour voir l'offre
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <!-- Aucun résultat -->
+            <div class="col-span-full bg-slate-900 border border-dashed border-slate-800 rounded-2xl p-12 text-center my-4">
+                <span class="text-4xl">💼</span>
+                <p class="text-slate-400 italic mt-3">Aucune offre d'emploi n'est disponible pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- SECTION TÉMOIGNAGES -->
+    <section class="bg-slate-900/40 py-20 border-t border-slate-800/80 relative overflow-hidden reveal-on-scroll">
+        <div class="reveal-on-scroll absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-blue-600/10 rounded-full filter blur-[140px] -z-10"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative reveal-on-scroll">
+            
+            <!-- En-tête -->
+            <div class="mb-10 section-header">
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-4 py-1.5 rounded-full border border-blue-500/20 shadow-sm">
+                    💬 Témoignages
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-4">
+                    Ce que disent nos utilisateurs
+                </h2>
+                <p class="text-slate-400 text-sm mt-2">
+                    Des milliers de candidats et recruteurs nous font confiance à travers le Cameroun
+                </p>
+            </div>
+
+            <!-- Conteneur Scrollable (Barre de défilement masquée via [&::-webkit-scrollbar]:hidden [scrollbar-width:none]) -->
+            <div id="testimonials-container" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                
+                <!-- Témoignage 1 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/mireille.jpeg' %}" alt="Mireille N." class="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Mireille N.</h4>
+                                    <p class="text-xs font-medium text-blue-400">Développeuse Python • Douala</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">J'ai décroché un CDI en Full Remote depuis Akwa grâce aux notifications instantanées de NovaJob.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">💼</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Embauchée chez</p><p class="text-xs font-bold text-slate-200">Kamer Tech & Data</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 2 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/christian.jpeg' %}" alt="Christian T." class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Christian T.</h4>
+                                    <p class="text-xs font-medium text-emerald-400">Responsable RH • Yaoundé</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">Publication d'offre fluide et réception de CV très bien ciblés. Un vrai gain de temps pour notre agence à Bastos.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">👥</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Recrute chez</p><p class="text-xs font-bold text-slate-200">Centre FinTech S.A.</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 3 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/junior.jpeg' %}" alt="Junior M." class="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Junior M.</h4>
+                                    <p class="text-xs font-medium text-blue-400">Graphiste & UI Designer • Douala</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">La plateforme est claire, ergonomique et responsive. J'ai été contacté 3 jours seulement après ma candidature.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-xs font-bold">🏢</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Embauché chez</p><p class="text-xs font-bold text-slate-200">Afrik Digital Studio</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 4 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/audrey.jpeg' %}" alt="Audrey K." class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Audrey K.</h4>
+                                    <p class="text-xs font-medium text-emerald-400">Fondatrice Startup • Douala</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">NovaJob nous a aidés à constituer toute notre équipe technique initiale en moins de deux semaines.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">🌐</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Recrute chez</p><p class="text-xs font-bold text-slate-200">PayKamer Express</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 5 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/patrick.jpeg' %}" alt="Patrick B." class="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Patrick B.</h4>
+                                    <p class="text-xs font-medium text-blue-400">Comptable • Yaoundé</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">Postuler directement sans tracas administratifs inutiles fait toute la différence. Très satisfait !</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">📊</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Embauché chez</p><p class="text-xs font-bold text-slate-200">Cabinet Audit 237</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 6 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/aicha.jpeg' %}" alt="Aïcha O." class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Aïcha O.</h4>
+                                    <p class="text-xs font-medium text-emerald-400">Directrice des Opérations • Douala</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">Un outil indispensable pour dynamiser le recrutement digital au Cameroun. Simple et ultra efficace.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">⭐</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Recrute chez</p><p class="text-xs font-bold text-slate-200">Logistique Cameroun</p></div>
+                    </div>
+                </div>
+                
+                <!-- Témoignage 7 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/bertrand.jpeg' %}" alt="Bertrand M." class="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Bertrand M.</h4>
+                                    <p class="text-xs font-medium text-blue-400">Développeur • Yaoundé</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">Une ergonomie au top. J'ai pu suivre l'évolution de mes candidatures en temps réel sans stress.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">🚀</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Embauché chez</p><p class="text-xs font-bold text-slate-200">West Solutions</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 8 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/sandrine.jpeg' %}" alt="Sandrine L." class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Sandrine L.</h4>
+                                    <p class="text-xs font-medium text-emerald-400">Talent Acquisition • Douala</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">La qualité des profils inscrits sur NovaJob est nettement au-dessus de ce qu'on trouve ailleurs.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">🌟</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Recrute chez</p><p class="text-xs font-bold text-slate-200">Cameroon Retail Corp</p></div>
+                    </div>
+                </div>
+
+                <!-- Témoignage 9 -->
+                <div class="min-w-[100%] md:min-w-[calc(33.333%-16px)] snap-start testimonial-card group bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between relative hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10 transition duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <img src="{% static 'images/temoignages/stephane.jpeg' %}" alt="Marc P." class="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30 group-hover:scale-105 transition duration-300">
+                                <div>
+                                    <h4 class="text-base font-bold text-white group-hover:text-blue-400 transition">Marc P.</h4>
+                                    <p class="text-xs font-medium text-blue-400">Secrétaire de Direction • Yaoundé</p>
+                                </div>
+                            </div>
+                            <span class="text-4xl font-serif text-blue-500/20 select-none">”</span>
+                        </div>
+                        <div class="flex text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed">Interface très moderne et simple d'utilisation. J'ai trouvé mon poste actuel en moins d'une semaine.</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">🎯</div>
+                        <div><p class="text-[10px] uppercase text-slate-400 font-medium">Embauché chez</p><p class="text-xs font-bold text-slate-200">Global Services Ltd</p></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Boutons Fléchés en bas à droite -->
+            <div class="flex items-center justify-end gap-3 mt-8">
+                <button id="prev-slide" aria-label="Précédent" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 text-white flex items-center justify-center hover:bg-blue-600 hover:border-blue-600 transition duration-300 shadow-md">
+                    <span class="text-xl">‹</span>
+                </button>
+                <button id="next-slide" aria-label="Suivant" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 text-white flex items-center justify-center hover:bg-blue-600 hover:border-blue-600 transition duration-300 shadow-md">
+                    <span class="text-xl">›</span>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<!-- JavaScript pour le défilement des témoignages, l'effet typing et le Toast de déconnexion -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Disparition automatique du message flash de déconnexion après 3 secondes
+        const toastContainer = document.getElementById('toast-container');
+        if (toastContainer) {
+            setTimeout(() => {
+                const toasts = toastContainer.querySelectorAll('.toast-message');
+                toasts.forEach(toast => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-10px)';
+                    setTimeout(() => toast.remove(), 500);
+                });
+            }, 3000);
+        }
+
+        // Logique du carrousel de témoignages
+        const container = document.getElementById('testimonials-container');
+        const prevBtn = document.getElementById('prev-slide');
+        const nextBtn = document.getElementById('next-slide');
+
+        if (container && prevBtn && nextBtn) {
+            const scrollAmount = 350;
+
+            prevBtn.addEventListener('click', () => {
+                container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            });
+        }
+
+        // Logique de l'effet "Typing" pour le titre principal
+        const typedTextSpan = document.getElementById('typed-text');
+        if (typedTextSpan) {
+            const textArray = ["VOTRE EMPLOI", "VOTRE AVENIR", "LE TALENT IDÉAL"];
+            let textArrayIndex = 0;
+            let charIndex = 0;
+
+            function type() {
+                if (charIndex < textArray[textArrayIndex].length) {
+                    typedTextSpan.textContent += textArray[textArrayIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(type, 100);
+                } else {
+                    setTimeout(erase, 2000);
+                }
+            }
+
+            function erase() {
+                if (charIndex > 0) {
+                    typedTextSpan.textContent = textArray[textArrayIndex].substring(0, charIndex - 1);
+                    charIndex--;
+                    setTimeout(erase, 50);
+                } else {
+                    textArrayIndex++;
+                    if (textArrayIndex >= textArray.length) textArrayIndex = 0;
+                    setTimeout(type, 500);
+                }
+            }
+
+            setTimeout(type, 1000);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Inscription - NovaJob{% endblock %}
+
+{% block content %}
+<style>
+    /* Force le fond des champs sombres même lors de l'autocomplétion du navigateur */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus,
+    select:-webkit-autofill,
+    textarea:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0px 1000px #020617 inset !important;
+        -webkit-text-fill-color: #f1f5f9 !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Style automatique pour les widgets de formulaires Django générés */
+    .form-dark-fields input, 
+    .form-dark-fields select, 
+    .form-dark-fields textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #334155;
+        background-color: #020617;
+        color: #f1f5f9;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-dark-fields input:focus, 
+    .form-dark-fields select:focus, 
+    .form-dark-fields textarea:focus {
+        ring: 2px;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+    }
+</style>
+
+<div class=" max-w-md mx-auto my-16 p-8 bg-slate-900 rounded-2xl shadow-md border border-slate-800 transition">
+    <h2 class="text-3xl font-bold text-center text-white mb-2">Rejoignez NovaJob</h2>
+    <p class="text-center text-slate-400 text-sm mb-6">Trouvez un emploi ou recrutez des talents dès aujourd'hui.</p>
+
+    <!-- ONGLETS DE SÉLECTION -->
+    <div class="flex rounded-xl bg-slate-950 p-1 mb-6 border border-slate-800">
+        <a href="?role=candidat" class="flex-1 text-center py-2 rounded-lg text-sm font-medium transition {% if request.GET.role != 'recruteur' %}bg-blue-600 text-white shadow-md{% else %}text-slate-400 hover:text-white{% endif %}">
+            Candidat
+        </a>
+        <a href="?role=recruteur" class="flex-1 text-center py-2 rounded-lg text-sm font-medium transition {% if request.GET.role == 'recruteur' %}bg-blue-600 text-white shadow-md{% else %}text-slate-400 hover:text-white{% endif %}">
+            Recruteur
+        </a>
+    </div>
+
+    <form method="POST" class="space-y-5 form-dark-fields">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            {% if field.name != 'role' and field.name != 'user_type' and 'vous êtes' not in field.label|lower %}
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">{{ field.label }}</label>
+                    
+                    {% if 'password' in field.name.lower or 'confirm' in field.name.lower %}
+                        <div class="relative">
+                            {{ field }}
+                            <button type="button" onclick="togglePasswordVisibility('id_{{ field.name }}', this)" 
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 focus:outline-none">
+                                <!-- Icône Œil Ouvert (Affiché par défaut) -->
+                                <svg class="h-5 w-5 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <!-- Icône Œil Barré (Masqué par défaut) -->
+                                <svg class="h-5 w-5 eye-closed hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.07 10.07 0 014.292-5.084m5.25-2.228A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.027 10.027 0 01-4.132 5.411m0 0L21 21" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18" />
+                                </svg>
+                            </button>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-500 transition shadow-md shadow-blue-600/20 mt-4">
+            Créer mon compte
+        </button>
+    </form>
+    
+    <div class="mt-6 text-center text-sm text-slate-400">
+        Vous avez déjà un compte ? 
+        <a href="{% url 'connexion' %}" class="text-blue-400 font-semibold hover:underline">Se connecter</a>
+    </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(fieldId, button) {
+        const input = document.getElementById(fieldId);
+        const eyeOpen = button.querySelector('.eye-open');
+        const eyeClosed = button.querySelector('.eye-closed');
+
+        if (input) {
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeOpen.classList.add('hidden');
+                eyeClosed.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+            }
+        }
+    }
+</script>
+{% endblock %}

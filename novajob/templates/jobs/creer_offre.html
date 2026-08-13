@@ -1,0 +1,107 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Publier une offre - NovaJob{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto my-12 p-8 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl">
+    <div class="mb-8 border-b border-slate-800 pb-5">
+        <h1 class="text-2xl font-extrabold text-white tracking-tight">Publier une nouvelle offre d'emploi</h1>
+        <p class="text-slate-400 text-sm mt-1">Remplissez les informations ci-dessous pour diffuser votre opportunité.</p>
+    </div>
+
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Titre & Entreprise -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Titre du poste</label>
+                <div class="[&>input]:w-full [&>input]:bg-slate-950 [&>input]:border [&>input]:border-slate-800 [&>input]:text-slate-100 [&>input]:rounded-xl [&>input]:p-3 [&>input]:text-sm [&>input]:focus:border-blue-500 [&>input]:focus:outline-none">
+                    {{ form.titre }}
+                </div>
+                {% if form.titre.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.titre.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Nom de l'entreprise</label>
+                <div class="[&>input]:w-full [&>input]:bg-slate-950 [&>input]:border [&>input]:border-slate-800 [&>input]:text-slate-100 [&>input]:rounded-xl [&>input]:p-3 [&>input]:text-sm [&>input]:focus:border-blue-500 [&>input]:focus:outline-none">
+                    {{ form.entreprise }}
+                </div>
+                {% if form.entreprise.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.entreprise.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Catégorie, Lieu, Type de contrat & Salaire -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Champ Catégorie -->
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Catégorie</label>
+                <div class="[&>select]:w-full [&>select]:bg-slate-950 [&>select]:border [&>select]:border-slate-800 [&>select]:text-slate-100 [&>select]:rounded-xl [&>select]:p-3 [&>select]:text-sm [&>select]:focus:border-blue-500 [&>select]:focus:outline-none">
+                    {{ form.categorie }}
+                </div>
+                {% if form.categorie.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.categorie.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Lieu -->
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Lieu</label>
+                <div class="[&>input]:w-full [&>input]:bg-slate-950 [&>input]:border [&>input]:border-slate-800 [&>input]:text-slate-100 [&>input]:rounded-xl [&>input]:p-3 [&>input]:text-sm [&>input]:focus:border-blue-500 [&>input]:focus:outline-none [&>select]:w-full [&>select]:bg-slate-950 [&>select]:border [&>select]:border-slate-800 [&>select]:text-slate-100 [&>select]:rounded-xl [&>select]:p-3 [&>select]:text-sm">
+                    {{ form.lieu }}
+                </div>
+                {% if form.lieu.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.lieu.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Type de contrat -->
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Type de contrat</label>
+                <div class="[&>select]:w-full [&>select]:bg-slate-950 [&>select]:border [&>select]:border-slate-800 [&>select]:text-slate-100 [&>select]:rounded-xl [&>select]:p-3 [&>select]:text-sm [&>select]:focus:border-blue-500 [&>select]:focus:outline-none [&>input]:w-full [&>input]:bg-slate-950 [&>input]:border [&>input]:border-slate-800 [&>input]:text-slate-100 [&>input]:rounded-xl [&>input]:p-3 [&>input]:text-sm">
+                    {{ form.type_contrat }}
+                </div>
+                {% if form.type_contrat.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.type_contrat.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Salaire -->
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Salaire</label>
+                <div class="[&>input]:w-full [&>input]:bg-slate-950 [&>input]:border [&>input]:border-slate-800 [&>input]:text-slate-100 [&>input]:rounded-xl [&>input]:p-3 [&>input]:text-sm [&>input]:focus:border-blue-500 [&>input]:focus:outline-none">
+                    {{ form.salaire }}
+                </div>
+                {% if form.salaire.errors %}
+                    <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.salaire.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label class="block text-sm font-medium text-slate-300 mb-2">Description du poste</label>
+            <div class="[&>textarea]:w-full [&>textarea]:bg-slate-950 [&>textarea]:border [&>textarea]:border-slate-800 [&>textarea]:text-slate-100 [&>textarea]:rounded-xl [&>textarea]:p-3 [&>textarea]:text-sm [&>textarea]:h-36 [&>textarea]:focus:border-blue-500 [&>textarea]:focus:outline-none">
+                {{ form.description }}
+            </div>
+            {% if form.description.errors %}
+                <p class="text-red-400 text-xs mt-1.5 font-medium">{{ form.description.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-800">
+            <a href="{% url 'accueil' %}" class="px-5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-semibold text-sm transition">
+                Annuler
+            </a>
+            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-600/30 transition">
+                Publier l'offre
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

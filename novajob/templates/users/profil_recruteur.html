@@ -1,0 +1,109 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Mon Profil Recruteur - NovaJob{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto my-10 px-4 space-y-8">
+
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-extrabold text-white">Mon Profil Recruteur</h1>
+        <a href="{% url 'accueil' %}" class="text-sm font-semibold text-blue-400 hover:text-blue-300 transition">
+            
+        </a>
+    </div>
+
+    <!-- SECTION 1 : MODIFIER INFORMATIONS & BIO & PHOTO & TÉLÉPHONE -->
+    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 shadow-xl">
+        <h2 class="text-xl font-bold text-white mb-6 border-b border-slate-800 pb-3">Informations & Entreprise</h2>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Photo de Profil Actuelle -->
+            <div class="flex items-center gap-6">
+                {% if request.user.photo %}
+                    <img src="{{ request.user.photo.url }}" alt="Photo de profil" class="w-20 h-20 rounded-full object-cover border-2 border-blue-500 shadow">
+                {% else %}
+                    <div class="w-20 h-20 rounded-full bg-slate-800 text-blue-400 flex items-center justify-center font-bold text-2xl border border-slate-700">
+                        🏢
+                    </div>
+                {% endif %}
+                <div class="flex-1">
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">Photo de profil / Logo de l'entreprise</label>
+                    <div class="text-slate-400 text-sm">
+                        {{ form_profil.photo }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Noms (Prénom et Nom) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">Prénom</label>
+                    <div class="w-full text-slate-200">
+                        {{ form_profil.first_name }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">Nom</label>
+                    <div class="w-full text-slate-200">
+                        {{ form_profil.last_name }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email et Numéro de Téléphone -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">Adresse Email</label>
+                    <div class="w-full text-slate-200">
+                        {{ form_profil.email }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">Numéro de téléphone</label>
+                    <div class="w-full text-slate-200">
+                        {{ form_profil.telephone }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bio / Présentation entreprise -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-300 mb-1">Bio / Présentation de l'entreprise</label>
+                <div class="w-full text-slate-200">
+                    {{ form_profil.bio }}
+                </div>
+            </div>
+
+            <button type="submit" name="modifier_profil" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition">
+                Enregistrer les modifications
+            </button>
+        </form>
+    </div>
+
+    <!-- SECTION 2 : CHANGER LE MOT DE PASSE -->
+    <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800 shadow-xl">
+        <h2 class="text-xl font-bold text-white mb-6 border-b border-slate-800 pb-3">Changer le mot de passe</h2>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+
+            {% for field in form_password %}
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-1">{{ field.label }}</label>
+                    <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 outline-none focus:ring-2 focus:ring-blue-500 text-sm transition">
+                    {% if field.errors %}
+                        <p class="text-red-400 text-xs mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" name="changer_password" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition mt-2 border border-slate-700">
+                Mettre à jour le mot de passe
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

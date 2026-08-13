@@ -1,0 +1,76 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Accueil Candidat - NovaJob{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto my-10 px-4">
+    
+    <!-- Hero Section Candidat Moderne (Corrigée) -->
+<div class="relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl mb-12">
+    
+    <!-- Image de fond avec un filtre de luminosité -->
+    <div class="absolute inset-0 z-0">
+        <img src="{% static 'images/hero-candidat2.jpeg' %}" alt="Espace Candidat" class="w-full h-full object-cover opacity-60">
+        <!-- Le dégradé est intégré ici pour fusionner avec l'image sans l'assombrir totalement -->
+        <div class="absolute inset-0 bg-slate-900/60"></div>
+    </div>
+
+    <!-- Contenu de la Hero Section -->
+    <div class="relative z-10 px-8 py-20 text-center max-w-3xl mx-auto space-y-4">
+        <span class="bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+            Espace Candidat
+        </span>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
+            TROUVEZ <span class="text-blue-400">LE JOB DE VOS RÊVES</span> EN UN CLIC
+        </h1>
+        <p class="text-slate-200 text-base md:text-lg font-medium max-w-2xl mx-auto">
+            Bienvenue, <span class="text-white font-semibold">{{ request.user.username }}</span> ! Parcourez les meilleures opportunités et accélérez votre carrière dès aujourd'hui.
+        </p>
+        <div class="pt-4 flex flex-wrap justify-center gap-4">
+            <a href="{% url 'modifier_profil' %}" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-7 py-3 rounded-xl text-sm shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                <span>Gérer mon profil</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+    <!-- Section Offres récentes -->
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-white">Offres d'emploi récentes</h2>
+        <span class="text-xs font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+            {{ offres|length }} offre(s)
+        </span>
+    </div>
+
+    <!-- Grille des offres sur 3 colonnes -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for offre in offres %}
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-sm flex flex-col justify-between hover:border-blue-500/50 transition">
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-2">{{ offre.titre }}</h3>
+                    <p class="text-sm text-slate-400 mb-4 flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-slate-200">{{ offre.entreprise }}</span> • 
+                        <span>📍 {{ offre.lieu }}</span> • 
+                        <span class="bg-blue-500/10 border border-blue-500/20 text-blue-400 px-2.5 py-0.5 rounded-md text-xs font-semibold">{{ offre.type_contrat }}</span>
+                    </p>
+                    {% if offre.salaire %}
+                        <p class="text-xs text-green-400 font-semibold mb-6">💰 {{ offre.salaire }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <a href="{% url 'detail_offre' offre.id %}" class="block text-center bg-slate-500 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md shadow-slate-600/25 transition">
+                        Voir les détails
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-1 md:col-span-3 text-center py-16 bg-slate-900 rounded-2xl border border-slate-800">
+                <p class="text-slate-400 text-lg">Aucune offre d'emploi disponible pour le moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

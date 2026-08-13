@@ -1,0 +1,85 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Candidatures - {{ offre.titre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto my-10 px-4">
+    <a href="{% url 'accueil' %}" class="text-sm font-semibold text-blue-400 hover:underline mb-4 inline-block">
+        ← Retour à l'accueil
+    </a>
+
+    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm mb-8">
+        <h1 class="text-2xl font-extrabold text-white">Candidatures reçues pour : {{ offre.titre }}</h1>
+        <p class="text-slate-400 text-sm mt-1">Total : {{ candidatures|length }} candidature(s)</p>
+    </div>
+
+    <div class="space-y-6">
+        {% for candidature in candidatures %}
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm space-y-4">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-3 gap-3">
+                    <div class="d-flex align-items-center">
+    <!-- Photo de profil du candidat -->
+    {% if candidature.candidat.photo %}
+        <img src="{{ candidature.candidat.photo.url }}" 
+             alt="Photo de {{ candidature.candidat.username }}" 
+             class="rounded-circle me-3" 
+             style="width: 50px; height: 50px; object-fit: cover;">
+    {% elif candidature.candidat.photo_profil %}
+        <img src="{{ candidature.candidat.photo_profil.url }}" 
+             alt="Photo de {{ candidature.candidat.username }}" 
+             class="rounded-circle me-3" 
+             style="width: 50px; height: 50px; object-fit: cover;">
+    {% else %}
+        <!-- Initiale du candidat si pas de photo -->
+        <div class="rounded-circle bg-slate-800 text-white d-flex align-items-center justify-content-center me-3" 
+             style="width: 50px; height: 50px; font-weight: bold; font-size: 1.2rem;">
+            {{ candidature.candidat.username|slice:":1"|upper }}
+        </div>
+    {% endif %}
+
+    <!-- Nom du candidat cliquable -->
+    <div>
+        <a href="{% url 'detail_candidat' candidature.candidat.id %}" class="fw-bold text-decoration-none text-blue-400 hover:text-blue-300 transition">
+            {{ candidature.candidat.get_full_name|default:candidature.candidat.username }}
+        </a>
+        <br>
+        
+    </div>
+</div>
+
+                    {% if candidature.cv %}
+                        <div class="flex items-center gap-2">
+                            <a href="{{ candidature.cv.url }}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1 border border-slate-700">
+                                👁️ Voir le CV
+                            </a>
+
+                            <a href="{{ cv_url }}" download class="bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1">
+                                📥 Télécharger le CV
+                            </a>
+                        </div>
+                    {% else %}
+                        <span class="text-xs text-slate-500 italic">Aucun CV joint</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Lettre de motivation :</h4>
+                    {% if candidature.lettre_motivation %}
+                        <div class="bg-slate-950 p-4 rounded-xl text-sm text-slate-300 whitespace-pre-line border border-slate-800">
+                            {{ candidature.lettre_motivation }}
+                        </div>
+                    {% else %}
+                        <p class="text-sm text-slate-500 italic">Le candidat n'a pas rédigé de message de motivation.</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="text-center py-16 bg-slate-900 rounded-2xl border border-slate-800">
+                <p class="text-slate-400">Aucune candidature n'a encore été envoyée pour cette offre.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
